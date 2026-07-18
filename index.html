@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ResumePro | Build Your Future</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --primary-dark: #4338ca;
+            --bg-dark: #0f172a;
+            --bg-light: #f8fafc;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --card-bg: #ffffff;
+            --border: #e2e8f0;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Plus Jakarta Sans', sans-serif; color: var(--text-main); background: var(--bg-light); overflow-x: hidden; }
+
+        /* --- NAVIGATION --- */
+        nav {
+            position: fixed; top: 0; width: 100%; padding: 15px 5%;
+            display: flex; justify-content: space-between; align-items: center;
+            background: rgba(255, 255, 255, 0.9); backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border); z-index: 1000;
+        }
+        .logo { font-size: 1.5rem; font-weight: 800; color: var(--primary); cursor: pointer; }
+        .logo span { color: var(--text-main); }
+        .nav-links { display: flex; gap: 30px; align-items: center; }
+        .nav-links a { text-decoration: none; color: var(--text-muted); font-weight: 500; cursor: pointer; transition: 0.2s; }
+        .nav-links a:hover, .nav-links a.active { color: var(--primary); }
+        .btn-nav { padding: 10px 20px; background: var(--primary); color: white !important; border-radius: 8px; }
+        .btn-nav:hover { background: var(--primary-dark); }
+
+        /* --- SECTIONS (PAGES) --- */
+        .page { display: none; min-height: 100vh; padding-top: 80px; }
+        .page.active { display: block; }
+
+        /* --- LANDING PAGE (HOME) --- */
+        .hero {
+            text-align: center; padding: 80px 20px;
+            background: linear-gradient(135deg, #eef2ff 0%, #f8fafc 100%);
+        }
+        .hero h1 { font-size: 3.5rem; font-weight: 800; line-height: 1.1; margin-bottom: 20px; }
+        .hero h1 .highlight { background: linear-gradient(90deg, var(--primary), #7c3aed); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .hero p { font-size: 1.2rem; color: var(--text-muted); max-width: 600px; margin: 0 auto 40px; }
+        .btn-hero {
+            display: inline-block; padding: 16px 32px; background: var(--primary); color: white;
+            font-size: 1.1rem; font-weight: 600; border-radius: 12px; text-decoration: none;
+            box-shadow: 0 10px 25px rgba(79, 70, 229, 0.3); transition: 0.3s; cursor: pointer; border: none;
+        }
+        .btn-hero:hover { transform: translateY(-3px); box-shadow: 0 15px 30px rgba(79, 70, 229, 0.4); }
+
+        .features { padding: 80px 5%; max-width: 1200px; margin: auto; }
+        .features h2 { text-align: center; font-size: 2.5rem; margin-bottom: 50px; }
+        .features-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 30px; }
+        .feature-card {
+            background: var(--card-bg); padding: 30px; border-radius: 16px;
+            border: 1px solid var(--border); transition: 0.3s;
+        }
+        .feature-card:hover { transform: translateY(-5px); box-shadow: 0 10px 30px rgba(0,0,0,0.05); }
+        .feature-icon { font-size: 2rem; margin-bottom: 15px; }
+        .feature-card h3 { margin-bottom: 10px; font-size: 1.25rem; }
+        .feature-card p { color: var(--text-muted); line-height: 1.6; }
+
+        /* --- BUILDER PAGE --- */
+        .builder-container { display: flex; height: calc(100vh - 80px); }
+        .editor { width: 40%; padding: 30px; background: white; overflow-y: auto; border-right: 1px solid var(--border); }
+        .editor h2 { margin-bottom: 20px; color: var(--primary); }
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 5px; color: var(--text-muted); }
+        .form-group input, .form-group textarea { width: 100%; padding: 10px; border: 1px solid var(--border); border-radius: 8px; font-family: inherit; font-size: 0.9rem; }
+        .form-group textarea { resize: vertical; min-height: 80px; }
+        
+        .btn-download {
+            width: 100%; padding: 14px; background: var(--primary); color: white; border: none;
+            border-radius: 8px; font-size: 1rem; font-weight: 600; cursor: pointer; margin-top: 20px;
+            transition: 0.2s;
+        }
+        .btn-download:hover { background: var(--primary-dark); }
+
+        .preview-container { width: 60%; background: #e2e8f0; display: flex; justify-content: center; padding: 40px; overflow-y: auto; }
+        .resume-page { width: 210mm; min-height: 297mm; background: white; padding: 40px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); font-size: 14px; line-height: 1.5; }
+        .resume-header { border-bottom: 2px solid var(--primary); padding-bottom: 20px; margin-bottom: 25px; }
+        .resume-name { font-size: 2.2rem; font-weight: 700; text-transform: uppercase; }
+        .resume-title { font-size: 1.1rem; color: var(--primary); font-weight: 600; margin-top: 5px; }
+        .resume-contact { margin-top: 10px; font-size: 0.9rem; color: var(--text-muted); }
+        .resume-section { margin-bottom: 25px; }
+        .resume-section-title { font-size: 1.1rem; font-weight: 700; text-transform: uppercase; border-bottom: 1px solid var(--border); padding-bottom: 5px; margin-bottom: 15px; }
+        .resume-text { color: #334155; white-space: pre-wrap; }
+
+        /* --- FOOTER --- */
+        footer { background: var(--bg-dark); color: white; text-align: center; padding: 40px 20px; }
+        footer p { color: #94a3b8; }
+
+        @media (max-width: 900px) {
+            .builder-container { flex-direction: column; height: auto; }
+            .editor, .preview-container { width: 100%; height: auto; }
+            .hero h1 { font-size: 2.5rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- NAVIGATION BAR -->
+    <nav>
+        <div class="logo" onclick="showPage('home')">Resume<span>Pro</span></div>
+        <div class="nav-links">
+            <a onclick="showPage('home')" id="link-home" class="active">Home</a>
+            <a onclick="showPage('builder')" id="link-builder">Builder</a>
+            <a onclick="showPage('builder')" class="btn-nav">Create Resume</a>
+        </div>
+    </nav>
+
+    <!-- PAGE 1: LANDING PAGE (HOME) -->
+    <section id="home" class="page active">
+        <div class="hero">
+            <h1>Build a Professional Resume<br><span class="highlight">In Minutes, Not Hours.</span></h1>
+            <p>The smartest way to create a stunning, ATS-friendly resume. Type your details, see it come to life instantly, and download a perfect PDF.</p>
+            <button class="btn-hero" onclick="showPage('builder')">Start Building for Free →</button>
+        </div>
+
+        <div class="features">
+            <h2>Why Choose ResumePro?</h2>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">⚡</div>
+                    <h3>Real-Time Preview</h3>
+                    <p>Watch your resume update instantly as you type. No more guessing how it will look.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">📄</div>
+                    <h3>Perfect PDF Export</h3>
+                    <p>Download a high-quality, perfectly formatted A4 PDF ready to send to employers.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🎨</div>
+                    <h3>Modern Designs</h3>
+                    <p>Clean, professional layouts designed by experts to help you stand out from the crowd.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- PAGE 2: THE BUILDER -->
+    <section id="builder" class="page">
+        <div class="builder-container">
+            <div class="editor">
+                <h2>📝 Fill Your Details</h2>
+                <div class="form-group"><label>Full Name</label><input type="text" id="inputName" placeholder="John Doe" oninput="updateResume()"></div>
+                <div class="form-group"><label>Professional Title</label><input type="text" id="inputTitle" placeholder="Software Engineer" oninput="updateResume()"></div>
+                <div class="form-group"><label>Email & Phone</label><input type="text" id="inputContact" placeholder="email@test.com | +1 234 567 890" oninput="updateResume()"></div>
+                <div class="form-group"><label>Professional Summary</label><textarea id="inputSummary" placeholder="Briefly describe your career goals..." oninput="updateResume()"></textarea></div>
+                <div class="form-group"><label>Experience</label><textarea id="inputExperience" placeholder="• Company, Role (Year)&#10;• Achieved X by doing Y" oninput="updateResume()"></textarea></div>
+                <div class="form-group"><label>Education</label><textarea id="inputEducation" placeholder="• Degree, University (Year)" oninput="updateResume()"></textarea></div>
+                <div class="form-group"><label>Skills</label><textarea id="inputSkills" placeholder="Skill 1, Skill 2, Skill 3" oninput="updateResume()"></textarea></div>
+                <button class="btn-download" onclick="downloadPDF()">Download PDF Resume</button>
+            </div>
+
+            <div class="preview-container">
+                <div class="resume-page" id="resumePreview">
+                    <div class="resume-header">
+                        <div class="resume-name" id="previewName">YOUR NAME</div>
+                        <div class="resume-title" id="previewTitle">Professional Title</div>
+                        <div class="resume-contact" id="previewContact">email@example.com | +1 234 567 890</div>
+                    </div>
+                    <div class="resume-section"><div class="resume-section-title">Summary</div><div class="resume-text" id="previewSummary">Your summary...</div></div>
+                    <div class="resume-section"><div class="resume-section-title">Experience</div><div class="resume-text" id="previewExperience">• Experience...</div></div>
+                    <div class="resume-section"><div class="resume-section-title">Education</div><div class="resume-text" id="previewEducation">• Education...</div></div>
+                    <div class="resume-section"><div class="resume-section-title">Skills</div><div class="resume-text" id="previewSkills">• Skills...</div></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer>
+        <p>© 2026 ResumePro. Built for academic excellence.</p>
+    </footer>
+
+    <script>
+        // 1. WEBSITE NAVIGATION (Makes it act like a real multi-page site)
+        function showPage(pageId) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.nav-links a').forEach(a => a.classList.remove('active'));
+            
+            document.getElementById(pageId).classList.add('active');
+            document.getElementById('link-' + pageId).classList.add('active');
+            window.scrollTo(0, 0);
+        }
+
+        // 2. LIVE PREVIEW LOGIC
+        function updateResume() {
+            document.getElementById('previewName').innerText = document.getElementById('inputName').value || 'YOUR NAME';
+            document.getElementById('previewTitle').innerText = document.getElementById('inputTitle').value || 'Professional Title';
+            document.getElementById('previewContact').innerText = document.getElementById('inputContact').value || 'email@example.com | +1 234 567 890';
+            document.getElementById('previewSummary').innerText = document.getElementById('inputSummary').value || 'Your summary...';
+            document.getElementById('previewExperience').innerText = document.getElementById('inputExperience').value || '• Experience...';
+            document.getElementById('previewEducation').innerText = document.getElementById('inputEducation').value || '• Education...';
+            document.getElementById('previewSkills').innerText = document.getElementById('inputSkills').value || '• Skills...';
+        }
+
+        // 3. PDF DOWNLOAD LOGIC
+        function downloadPDF() {
+            const element = document.getElementById('resumePreview');
+            const name = document.getElementById('inputName').value || 'Resume';
+            html2pdf().set({
+                margin: 0,
+                filename: `${name.replace(/\s+/g, '_')}_Resume.pdf`,
+                image: { type: 'jpeg', quality: 0.98 },
+                html2canvas: { scale: 2 },
+                jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+            }).from(element).save();
+        }
+    </script>
+</body>
+</html>
